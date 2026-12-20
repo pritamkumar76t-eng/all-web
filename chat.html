@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>NEET JEE Chat</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("chat_theme")||"auto"}catch(e){document.documentElement.dataset.theme="auto"}</script>
+<style>
+  :root{color-scheme:dark;--bg:#0f1419;--card:#1b2430;--me:#1f6feb;--other:#243040;--txt:#e8eef5;--mut:#8b9bb0;--bd:#2c3a4d;--inp:#0f1419;--btn2:#2b3a4f;--nameo:#9ec1ff;--link:#cfe3ff;--fbg:rgba(0,0,0,.25);--cbg:rgba(255,255,255,.12)}
+  :root[data-theme="light"]{color-scheme:light;--bg:#eef1f5;--card:#ffffff;--other:#ffffff;--txt:#111b21;--mut:#667781;--bd:#d5dbe3;--inp:#f6f8fa;--btn2:#e2e8f0;--nameo:#1a56c4;--link:#0b5bd3;--fbg:rgba(0,0,0,.06);--cbg:rgba(0,0,0,.08)}
+  @media (prefers-color-scheme: light){:root[data-theme="auto"]{color-scheme:light;--bg:#eef1f5;--card:#ffffff;--other:#ffffff;--txt:#111b21;--mut:#667781;--bd:#d5dbe3;--inp:#f6f8fa;--btn2:#e2e8f0;--nameo:#1a56c4;--link:#0b5bd3;--fbg:rgba(0,0,0,.06);--cbg:rgba(0,0,0,.08)}}
+  .msg{box-shadow:0 1px 2px rgba(0,0,0,.12)}
+  .msg.me{color:#fff}
+  .me .text a{color:#fff}
+  .me .copy{background:rgba(255,255,255,.2)}
+  .me .file{background:rgba(0,0,0,.2)}
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;display:flex;flex-direction:column}
+  header{padding:12px 16px;background:var(--card);display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--bd)}
+  header h1{font-size:17px;margin:0}
+  header button{background:none;border:1px solid var(--bd);color:var(--mut);border-radius:8px;padding:4px 10px;font-size:12px;margin-left:4px}
+  #list{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+  .msg{max-width:88%;padding:8px 10px;border-radius:12px;background:var(--other);align-self:flex-start;word-break:break-word}
+  .msg.me{background:var(--me);align-self:flex-end}
+  .row{display:flex;gap:8px;align-items:flex-start}
+  .body{flex:1;min-width:0}
+  .acts{display:flex;flex-direction:column;gap:4px;flex-shrink:0}
+  .name{font-size:11px;color:var(--nameo);margin-bottom:2px;font-weight:600}
+  .me .name{color:#d6e6ff}
+  .text{white-space:pre-wrap;font-size:15px;line-height:1.4}
+  .text a{color:var(--link);text-decoration:underline}
+  .msg img{max-width:100%;max-height:260px;border-radius:8px;display:block;margin-top:4px}
+  .time{font-size:10px;color:var(--mut);margin-top:3px}
+  .me .time{color:#c5dcff}
+  .copy{background:var(--cbg);border:0;color:inherit;border-radius:8px;padding:5px 9px;font-size:12px;cursor:pointer}
+  .copy:active{background:rgba(255,255,255,.3)}
+  .play{display:inline-block;margin:4px 6px 0 0;background:#ff3b30;border:0;color:#fff;border-radius:8px;padding:4px 10px;font-size:12px;cursor:pointer}
+  .file{display:flex;align-items:center;gap:8px;margin-top:4px;background:var(--fbg);border:0;color:inherit;border-radius:10px;padding:8px 10px;font-size:13px;cursor:pointer;text-align:left;width:100%}
+  .file b{display:block;word-break:break-all}
+  .file small{color:var(--mut)}
+  .me .file small{color:#c5dcff}
+  form{display:flex;gap:8px;padding:10px;background:var(--card);border-top:1px solid var(--bd);align-items:flex-end}
+  textarea{flex:1;resize:none;background:var(--inp);color:var(--txt);border:1px solid var(--bd);border-radius:12px;padding:10px;font:inherit;font-size:15px;max-height:120px;min-width:0}
+  .btn{background:var(--me);border:0;color:#fff;border-radius:12px;padding:10px 12px;font-size:15px;cursor:pointer}
+  .ghost{background:var(--btn2);color:var(--txt);padding:10px}
+  #prev{display:none;padding:6px 10px;background:var(--card);font-size:12px;color:var(--mut)}
+  #prev img{height:50px;border-radius:6px;vertical-align:middle;margin-right:8px}
+  #prev button{margin-left:8px;background:none;border:0;color:#ff7b7b;font-size:14px}
+  #sheet{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;justify-content:center;z-index:10}
+  #sheet .in{width:100%;max-width:520px;background:var(--card);border-radius:16px 16px 0 0;padding:14px;max-height:90vh;overflow-y:auto}
+  #sheet h3{margin:0 0 4px;font-size:15px}
+  #sheet .u{font-size:11px;color:var(--mut);word-break:break-all;margin-bottom:10px}
+  #sheet .opt{display:block;width:100%;text-align:left;background:var(--btn2);color:var(--txt);border:0;border-radius:10px;padding:12px;margin-bottom:8px;font-size:14px;cursor:pointer}
+  #sheet .x{background:none;color:var(--mut);text-align:center}
+  #player{margin-bottom:10px}
+  #player iframe,#player video{width:100%;aspect-ratio:16/9;border:0;border-radius:10px;background:#000}
+  #player audio{width:100%}
+  #toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#000c;color:#fff;padding:6px 14px;border-radius:20px;font-size:13px;display:none;z-index:20}
+</style>
+</head>
+<body>
+<header><h1>💬 NEET JEE Chat</h1><div><button id="theme"></button><button id="chname"></button></div></header>
+<div id="list"></div>
+<div id="prev"><span id="pwrap"></span><span id="ptxt"></span><button id="pdel" type="button">✕</button></div>
+<form id="f">
+  <button class="btn ghost" type="button" id="pick">📷</button>
+  <button class="btn ghost" type="button" id="pickf">📎</button>
+  <input type="file" id="file" accept="image/*" hidden>
+  <input type="file" id="file2" hidden>
+  <textarea id="t" rows="1" placeholder="Message likho..."></textarea>
+  <button class="btn" type="submit">Send</button>
+</form>
+
+<div id="sheet"><div class="in">
+  <h3>▶ Kis se chalana hai?</h3>
+  <div class="u" id="surl"></div>
+  <div id="player"></div>
+  <div id="opts"></div>
+</div></div>
+<div id="toast"></div>
+
+<script>
+const DB = "https://neetjee-ca8f5-default-rtdb.firebaseio.com";
+const NODE = DB + "/chats";
+const FILES = DB + "/files";
+const MAX_FILE = 500 * 1024 * 1024; // 500 MB
+const CH = 4 * 1024 * 1024;         // 4 MB ke tukde (Firebase ek write max 10 MB)
+
+const $ = id => document.getElementById(id);
+const list = $("list"), t = $("t");
+let pendingImg = null, pendingFile = null;
+const els = new Map();   // key -> {el, sig}
+
+// ---- name ----
+let myName = localStorage.getItem("chat_name");
+function askName(){
+  const n = prompt("Apna naam likho:", myName || "");
+  if(n && n.trim()){ myName = n.trim().slice(0,20); localStorage.setItem("chat_name", myName); }
+  if(!myName) myName = "Guest" + Math.floor(Math.random()*1000);
+  $("chname").textContent = "👤 " + myName;
+}
+askName();
+$("chname").onclick = () => { askName(); refreshAll(); };
+
+// ---- theme ----
+const THEMES = ["auto","light","dark"], TL = {auto:"🌗 Auto", light:"☀️ Light", dark:"🌙 Dark"};
+let theme = "auto";
+try{ theme = localStorage.getItem("chat_theme") || "auto"; }catch(e){}
+function applyTheme(){ document.documentElement.dataset.theme = theme; $("theme").textContent = TL[theme]; }
+$("theme").onclick = () => {
+  theme = THEMES[(THEMES.indexOf(theme)+1) % 3];
+  try{ localStorage.setItem("chat_theme", theme); }catch(e){}
+  applyTheme();
+};
+applyTheme();
+
+// ---- helpers ----
+function toast(m, ms){ const el=$("toast"); el.textContent=m; el.style.display="block"; clearTimeout(toast.t); toast.t=setTimeout(()=>el.style.display="none", ms||1600); }
+function fmt(ts){ return new Date(ts).toLocaleString("en-IN",{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"short"}); }
+function size(n){ return n>1048576 ? (n/1048576).toFixed(1)+" MB" : Math.max(1,Math.round(n/1024))+" KB"; }
+
+function compress(file){
+  return new Promise((res,rej)=>{
+    const r = new FileReader();
+    r.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const max = 900, s = Math.min(1, max/Math.max(img.width,img.height));
+        const c = document.createElement("canvas");
+        c.width = Math.round(img.width*s); c.height = Math.round(img.height*s);
+        c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+        res(c.toDataURL("image/jpeg",0.7));
+      };
+      img.onerror = rej; img.src = r.result;
+    };
+    r.onerror = rej; r.readAsDataURL(file);
+  });
+}
+function readDataURL(file){
+  return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=rej; r.readAsDataURL(file); });
+}
+
+async function copyText(txt){
+  try{ await navigator.clipboard.writeText(txt); }
+  catch(e){
+    const a=document.createElement("textarea"); a.value=txt; document.body.appendChild(a); a.select();
+    document.execCommand("copy"); a.remove();
+  }
+  toast("Copied ✓");
+}
+async function copyImage(dataUrl){
+  try{
+    const blob = await (await fetch(dataUrl)).blob();
+    await navigator.clipboard.write([new ClipboardItem({[blob.type]:blob})]);
+    toast("Photo copied ✓");
+  }catch(e){
+    const a=document.createElement("a"); a.href=dataUrl; a.download="photo.jpg"; a.click();
+    toast("Photo download ho gayi");
+  }
+}
+
+// ---- link play ----
+const URL_RE = /https?:\/\/[^\s<>"']+/gi;
+const isAndroid = /Android/i.test(navigator.userAgent);
+const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+function ytId(u){
+  const m = u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtube-nocookie\.com\/embed\/)([\w-]{11})/i);
+  return m ? m[1] : null;
+}
+function driveId(u){ const m = u.match(/drive\.google\.com\/file\/d\/([\w-]+)/i); return m ? m[1] : null; }
+function mediaType(u){
+  const p = u.split(/[?#]/)[0].toLowerCase();
+  if(/\.(mp4|webm|mov|m4v|ogv|mkv)$/.test(p)) return "video";
+  if(/\.(mp3|wav|ogg|m4a|aac|flac)$/.test(p)) return "audio";
+  return null;
+}
+function androidIntent(u, pkg, type){
+  const x = new URL(u);
+  return "intent://" + x.host + x.pathname + x.search + "#Intent;scheme=" + x.protocol.replace(":","") +
+         ";package=" + pkg + (type ? ";type=" + type : "") + ";end";
+}
+
+function openSheet(u){
+  $("surl").textContent = u;
+  const pl = $("player"); pl.innerHTML = "";
+  const opts = $("opts"); opts.innerHTML = "";
+  const add = (label, fn) => {
+    const b = document.createElement("button"); b.className="opt"; b.textContent=label;
+    b.onclick = fn; opts.appendChild(b); return b;
+  };
+  const yid = ytId(u), did = driveId(u), mt = mediaType(u);
+  const embed = src => { pl.innerHTML=""; const f=document.createElement("iframe"); f.src=src; f.allow="autoplay; fullscreen; picture-in-picture"; f.allowFullscreen=true; pl.appendChild(f); };
+  if(yid) add("▶ Yahin chalao (is chat mein)", () => embed("https://www.youtube.com/embed/"+yid+"?autoplay=1"));
+  else if(did) add("▶ Yahin chalao (is chat mein)", () => embed("https://drive.google.com/file/d/"+did+"/preview"));
+  else if(mt) add("▶ Yahin chalao (is chat mein)", () => {
+    pl.innerHTML=""; const el=document.createElement(mt); el.src=u; el.controls=true; el.autoplay=true; el.playsInline=true; pl.appendChild(el);
+  });
+  if(yid){
+    add("▶ YouTube app mein kholo", () => {
+      if(isAndroid) location.href = androidIntent("https://www.youtube.com/watch?v="+yid, "com.google.android.youtube");
+      else if(isIOS) location.href = "youtube://www.youtube.com/watch?v="+yid;
+      else window.open(u,"_blank");
+    });
+  }
+  if(isAndroid){
+    add("▶ VLC se chalao", () => location.href = androidIntent(u, "org.videolan.vlc", "video/*"));
+    add("▶ MX Player se chalao", () => location.href = androidIntent(u, "com.mxtech.videoplayer.ad", "video/*"));
+  } else if(isIOS){
+    add("▶ VLC se chalao", () => location.href = "vlc://" + u);
+  }
+  if(navigator.share) add("📲 Phone ke sab apps dikhao (Share)", () => navigator.share({url:u}).catch(()=>{}));
+  add("🌐 Browser mein kholo", () => window.open(u,"_blank","noopener"));
+  add("📋 Link copy karo", () => copyText(u));
+  add("Band karo", closeSheet).classList.add("x");
+  $("sheet").style.display = "flex";
+}
+function closeSheet(){ $("sheet").style.display="none"; $("player").innerHTML=""; }
+$("sheet").addEventListener("click", e => { if(e.target.id==="sheet") closeSheet(); });
+
+// ---- file download ----
+async function downloadFile(f){
+  toast("Download ho rahi hai...", 4000);
+  try{
+    const r = await fetch(FILES + "/" + f.id + ".json");
+    const j = await r.json();
+    if(!j || !j.d){ toast("File mili nahi (delete ho gayi?)"); return; }
+    const blob = await (await fetch(j.d)).blob();
+    const b2 = new Blob([blob], {type: f.type || "application/octet-stream"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(b2); a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href), 60000);
+    toast("Download ho gayi ✓");
+  }catch(e){ toast("Download fail"); }
+}
+
+async function downloadBig(f){
+  if(!f.chunks) return downloadFile(f);
+  try{
+    const parts = [];
+    for(let i=0;i<f.chunks;i++){
+      toast("Download: " + Math.round(i/f.chunks*100) + "%", 60000);
+      const b64 = await (await fetch(FILES + "/" + f.id + "/c/" + i + ".json")).json();
+      if(!b64) throw new Error("missing chunk " + i);
+      parts.push(await (await fetch("data:application/octet-stream;base64," + b64)).blob());
+    }
+    const blob = new Blob(parts, {type: f.type || "application/octet-stream"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href), 120000);
+    toast("Download ho gayi ✓");
+  }catch(e){ console.warn(e); toast("Download fail (file delete ho gayi ya memory kam hai)", 3500); }
+}
+
+// ---- edit / delete ----
+async function editMsg(key, m){
+  const n = prompt("Message edit karo:", m.text || "");
+  if(n === null) return;
+  const text = n.trim();
+  if(!text && !m.img && !m.file){ return deleteMsg(key, m); }
+  try{
+    const r = await fetch(NODE + "/" + key + ".json", {method:"PATCH", body: JSON.stringify({text: text || null, edited: true})});
+    if(!r.ok) throw 0;
+    toast("Edit ho gaya ✓"); load();
+  }catch(e){ toast("Edit fail — rules check karo"); }
+}
+async function deleteMsg(key, m){
+  if(!confirm("Ye message delete karna hai?")) return;
+  try{
+    const r = await fetch(NODE + "/" + key + ".json", {method:"DELETE"});
+    if(!r.ok) throw 0;
+    if(m.file) fetch(FILES + "/" + m.file.id + ".json", {method:"DELETE"}).catch(()=>{});
+    toast("Delete ho gaya ✓"); load();
+  }catch(e){ toast("Delete fail — rules check karo"); }
+}
+
+// ---- render ----
+function build(key, m){
+  const mine = m.name === myName;
+  const box = document.createElement("div");
+  box.className = "msg" + (mine ? " me" : "");
+  const row = document.createElement("div"); row.className = "row";
+  const body = document.createElement("div"); body.className = "body";
+
+  const nm = document.createElement("div"); nm.className="name"; nm.textContent = m.name || "?";
+  body.appendChild(nm);
+
+  if(m.text){
+    const tx=document.createElement("div"); tx.className="text";
+    const urls = [];
+    let last = 0, mt; URL_RE.lastIndex = 0;
+    while((mt = URL_RE.exec(m.text))){
+      let u = mt[0].replace(/[.,;:!?)]+$/,"");
+      tx.appendChild(document.createTextNode(m.text.slice(last, mt.index)));
+      const a = document.createElement("a"); a.href=u; a.target="_blank"; a.rel="noopener"; a.textContent=u;
+      tx.appendChild(a); urls.push(u);
+      last = mt.index + u.length; URL_RE.lastIndex = last;
+    }
+    tx.appendChild(document.createTextNode(m.text.slice(last)));
+    body.appendChild(tx);
+    urls.forEach(u => {
+      const pb = document.createElement("button"); pb.className="play"; pb.textContent="▶ Play";
+      pb.onclick = () => openSheet(u); body.appendChild(pb);
+    });
+  }
+  if(m.img){ const im=document.createElement("img"); im.src=m.img; body.appendChild(im); }
+  if(m.file){
+    const fb = document.createElement("button"); fb.className="file"; fb.type="button";
+    const ic = document.createElement("span"); ic.textContent = /\.apk$/i.test(m.file.name) ? "🤖" : "📎";
+    ic.style.fontSize = "22px";
+    const info = document.createElement("span");
+    const b = document.createElement("b"); b.textContent = m.file.name;
+    const s = document.createElement("small"); s.textContent = size(m.file.size) + " • tap karke download";
+    info.appendChild(b); info.appendChild(s);
+    fb.appendChild(ic); fb.appendChild(info);
+    fb.onclick = () => downloadBig(m.file);
+    body.appendChild(fb);
+  }
+  const tm = document.createElement("div"); tm.className="time";
+  tm.textContent = fmt(m.ts||0) + (m.edited ? " • edited" : "");
+  body.appendChild(tm);
+
+  const acts = document.createElement("div"); acts.className = "acts";
+  const mk = (label, fn) => { const b=document.createElement("button"); b.className="copy"; b.textContent=label; b.onclick=fn; acts.appendChild(b); };
+  mk("Copy", () => {
+    if(m.text) copyText(m.text);
+    else if(m.img) copyImage(m.img);
+    else if(m.file) copyText(m.file.name);
+  });
+  if(m.text && m.img) mk("📷", () => copyImage(m.img));
+  mk("✏️", () => editMsg(key, m));
+  mk("🗑", () => deleteMsg(key, m));
+
+  row.appendChild(body); row.appendChild(acts);
+  box.appendChild(row);
+  return box;
+}
+const sigOf = m => JSON.stringify([m.text, m.edited, m.name, m.img ? m.img.length : 0, m.file ? m.file.id : 0]);
+
+let lastData = {};
+function refreshAll(){ els.forEach(o => o.el.remove()); els.clear(); apply(lastData, true); }
+
+function apply(data, force){
+  const keys = Object.keys(data).sort();
+  const nearBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 150;
+  let added = false;
+
+  // delete: jo key ab Firebase mein nahi hai
+  const windowFull = keys.length >= 100;
+  const minKey = keys[0];
+  for(const [k, o] of els){
+    if(!(k in data) && (!windowFull || k >= minKey)){ o.el.remove(); els.delete(k); }
+  }
+  for(const k of keys){
+    const m = data[k], sig = sigOf(m), old = els.get(k);
+    if(!old){
+      const el = build(k, m); list.appendChild(el); els.set(k, {el, sig}); added = true;
+    } else if(old.sig !== sig){
+      const el = build(k, m); old.el.replaceWith(el); els.set(k, {el, sig});
+    }
+  }
+  if(added && (force || nearBottom || first)) list.scrollTop = list.scrollHeight;
+  first = false;
+}
+let first = true;
+
+async function load(){
+  try{
+    const r = await fetch(NODE + '.json?orderBy="$key"&limitToLast=100');
+    const data = await r.json();
+    if(data && data.error){ console.warn(data.error); return; }
+    lastData = data || {};
+    apply(lastData);
+  }catch(e){ console.warn(e); }
+}
+load();
+setInterval(load, 2000);
+
+// ---- attach ----
+function setPrev(){
+  $("pwrap").innerHTML = ""; $("ptxt").textContent = "";
+  if(pendingImg){ const i=document.createElement("img"); i.src=pendingImg; $("pwrap").appendChild(i); $("ptxt").textContent="Photo ready"; }
+  else if(pendingFile){ $("ptxt").textContent = "📎 " + pendingFile.name + " (" + size(pendingFile.size) + ")"; }
+  $("prev").style.display = (pendingImg || pendingFile) ? "block" : "none";
+}
+$("pick").onclick = () => $("file").click();
+$("pickf").onclick = () => $("file2").click();
+$("file").onchange = async () => {
+  const f = $("file").files[0]; if(!f) return;
+  try{ pendingImg = await compress(f); pendingFile = null; setPrev(); }catch(e){ toast("Photo load nahi hui"); }
+  $("file").value = "";
+};
+$("file2").onchange = () => {
+  const f = $("file2").files[0]; $("file2").value = ""; if(!f) return;
+  if(f.size > MAX_FILE){ toast("File " + size(f.size) + " hai — max " + size(MAX_FILE) + " allowed", 3500); return; }
+  pendingFile = f; pendingImg = null; setPrev();
+};
+$("pdel").onclick = () => { pendingImg = null; pendingFile = null; setPrev(); };
+
+t.addEventListener("input", () => { t.style.height="auto"; t.style.height=Math.min(t.scrollHeight,120)+"px"; });
+
+// ---- send ----
+let sending = false;
+$("f").onsubmit = async e => {
+  e.preventDefault();
+  if(sending) return;
+  const text = t.value.trim();
+  if(!text && !pendingImg && !pendingFile) return;
+  const msg = { name: myName, ts: Date.now() };
+  if(text) msg.text = text;
+  if(pendingImg) msg.img = pendingImg;
+  const sentImg = pendingImg, sentFile = pendingFile;
+  sending = true;
+  try{
+    if(sentFile){
+      const id = Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+      const n = Math.max(1, Math.ceil(sentFile.size / CH));
+      toast("Upload shuru... (page band mat karo)", 60000);
+      try{
+        for(let i=0;i<n;i++){
+          const b64 = (await readDataURL(sentFile.slice(i*CH, (i+1)*CH))).split(",")[1] || "";
+          let ok = false, tries = 0;
+          while(!ok && tries < 3){
+            tries++;
+            try{ const fr = await fetch(FILES + "/" + id + "/c/" + i + ".json", {method:"PUT", body: JSON.stringify(b64)}); ok = fr.ok; }catch(_){}
+          }
+          if(!ok) throw new Error("chunk " + i);
+          toast("Upload: " + Math.round((i+1)/n*100) + "% (" + size(Math.min((i+1)*CH, sentFile.size)) + " / " + size(sentFile.size) + ")", 60000);
+        }
+      }catch(e){ fetch(FILES + "/" + id + ".json", {method:"DELETE"}).catch(()=>{}); throw e; }
+      msg.file = { id, name: sentFile.name, size: sentFile.size, type: sentFile.type || "", chunks: n };
+    }
+    const r = await fetch(NODE + ".json", { method:"POST", body: JSON.stringify(msg) });
+    if(!r.ok) throw new Error(r.status);
+    t.value = ""; t.style.height="auto"; pendingImg = null; pendingFile = null; setPrev();
+    toast("Send ho gaya ✓");
+    load();
+  }catch(err){
+    console.warn(err);
+    toast("Send fail — Firebase rules check karo", 3000);
+  }
+  sending = false;
+};
+</script>
+</body>
+</html>
